@@ -32,7 +32,7 @@ Optional:
 
 - **number_of_bins**: `700` (default) or any integer above 1
 
-- **transform**: `no` (default) or log, log1p, -log, log2 or log10.
+- **transform**: `no` (default) or log, log1p, -log, log2, log10 or -log10.
 
 - **log_pseudocount**: `0` (default) or any float
 

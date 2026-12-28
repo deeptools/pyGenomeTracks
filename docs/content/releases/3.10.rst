@@ -1,0 +1,31 @@
+3.10
+====
+
+Changes in dependencies:
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Stop pinning a max version for matplotlib. Tested with 3.11.1.
+
+Enhancement:
+^^^^^^^^^^^^
+
+- New tracks:
+    - shashimiBigWig, a new track thanks to the contribution of @Zepeng-Mu. It combines bigwig coverage file and link file (BED format where the score is in the 5th column). It supports most of options from bigwig track.
+    - gwas, a new track that use as input a tabular without header where the first four columns are CHR, BP, SNP and P or a tabular with header. By default it plots a dot for each SNP with -log10(P) on the y axis thanks to the contribution of @AnttonLA.
+- Rasterize only the coverage in bedgraph track (useful when you use `grid = true`).
+- When the `--BED` option is used, if there is a fourth column, it is used to label the output.
+- For the matrix tracks, there is a new option: `nan_color` to set a different color than the color used for values of 0, thanks to a contribution from @ClaudiaRbn.
+- Add a new parameter `--fontFamily` to change the font family of the plot.
+- Add a new transformation: `-log10`.
+
+Bugfix:
+^^^^^^^
+
+- The `alpha` parameter in links was not used. It is now used and the documentation is fixed so the default value is 1 both in the documentation and in the code thanks to a contribution from @MCPahl.
+- The 
+
+Documentation improvements:
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- The example for the epilogos is now fixed thanks to @telatin.
+- The installation guidelines are updated.

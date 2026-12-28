@@ -28,3 +28,5 @@ Optional:
 
 - **scale_factor**: `1` (default) or any float
 
+- **nan_color**: `zero` (default)
+

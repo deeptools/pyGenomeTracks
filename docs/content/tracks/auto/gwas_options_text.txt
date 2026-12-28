@@ -1,0 +1,69 @@
+
+# title of track (plotted on the right side)
+title =
+# height of track in cm (ignored if the track is overlay on top the previous track)
+height = 2
+# if you want to plot the track upside-down:
+# orientation = inverted
+# if you want to plot the track on top of the previous track. Options are 'yes' or 'share-y'.
+# For the 'share-y' option the y axis values is shared between this plot and the overlay plot.
+# Otherwise, each plot use its own scale
+#overlay_previous = yes
+
+# File containing the data.
+# We expect either:
+# - a tabular without header, with the first four columns being:
+#   CHR, BP, SNP and P.
+#   Optionally, extra annotation columns can be added.
+# - a tabular with a header indicating the column values.
+#   Required column labels are (case insensitive):
+#   - chromosome (can also be labelled chr or chrom)
+#   - position (can also be bp, pos or base_pair_location)
+#   - pvalue (can also be p, pval, p-value, p_value, p.value)
+#   The header can start with '#' it will be removed
+file =
+# Indicate if your file has a header indicating the column content:
+file_has_header = false
+# Each SNP will be plotted as a 'o' and you can control color/size etc...
+# Inside color
+#color = red
+# Border color
+#border_color = black
+# Line width
+#line_width = 0.5
+# Size
+#marker_size = 45
+# To log transform your PVALUE you can use transform and log_pseudocount:
+# For the transform values:
+# 'no': do not transform the values
+# 'log1p': transformed_values = log(1 + initial_values)
+# 'log': transformed_values = log(log_pseudocount + initial_values)
+# 'log2': transformed_values = log2(log_pseudocount + initial_values)
+# 'log10': transformed_values = log10(log_pseudocount + initial_values)
+# '-log': transformed_values = - log(log_pseudocount + initial_values)
+# '-log10': transformed_values = - log10(log_pseudocount + initial_values)
+# The default is:
+# transform = -log10
+# log_pseudocount = 0
+# When a transformation is applied, by default the y axis
+# gives the transformed values, if you prefer to see
+# the original values:
+#y_axis_values = original
+# If you want to have a grid on the y-axis
+#grid = true
+# set show_data_range to false to hide the text on the left showing the data range
+show_data_range = true
+# the default for min_value and max_value is 'auto' which means that the scale will go
+# roughly from the minimum value found in the region plotted to the maximum value found.
+# To change set min_value and max_value before transformation.
+# Use for example:
+min_value = 1
+max_value = 1e-15
+# If your gwas file is large and you are plotting large regions
+# This can lead to very large pdf/svg files.
+# A way to decrease the size of your file
+# is to rasterize the dots by using:
+# rasterize = true
+# Optional. If not given is guessed from the file ending.
+file_type = gwas
+    

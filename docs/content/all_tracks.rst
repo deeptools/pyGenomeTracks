@@ -12,6 +12,7 @@ All available tracks and types
    tracks/epilogos
    tracks/fasta
    tracks/gtf
+   tracks/gwas
    tracks/hic_matrix
    tracks/hic_matrix_square
    tracks/hlines
