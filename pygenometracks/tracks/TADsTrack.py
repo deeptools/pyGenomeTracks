@@ -1,8 +1,7 @@
-from . BedTrack import BedTrack
-from . GenomeTrack import GenomeTrack
 import numpy as np
 
-DEFAULT_BED_COLOR = '#1f78b4'
+from .BedTrack import DEFAULT_BED_COLOR, BedTrack
+from .GenomeTrack import GenomeTrack
 
 
 class TADsTrack(BedTrack):

@@ -1,8 +1,9 @@
-import unittest
 import os
-from pygenometracks import utilities
+import unittest
+
 import matplotlib.pyplot as plt
 
+from pygenometracks import utilities
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                     "test_data")
@@ -23,10 +24,6 @@ class TestUilitiesMethods(unittest.TestCase):
     def test_to_string_array(self):
         assert utilities.to_string([bytes("A", 'ascii'),
                                     bytes("B", 'ascii')])[1] == "B"
-
-    def test_count_lines(self):
-        with open(os.path.join(ROOT, "bedgraph_withNA.bdg"), 'r') as fh:
-            assert utilities.count_lines(fh, asBed=True) == 3
 
     def test_transform_strange(self):
         input = [0, 1, 2]

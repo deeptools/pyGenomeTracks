@@ -1,9 +1,14 @@
 # -*- coding: utf-8 -*-
-import matplotlib as mpl
-from matplotlib.testing.compare import compare_images
-from tempfile import NamedTemporaryFile, TemporaryDirectory
 import os.path
+from tempfile import NamedTemporaryFile, TemporaryDirectory
+
+import matplotlib as mpl
+from get_matplotlib_CI_version import get_CI_mpl_version
+from matplotlib.testing.compare import compare_images
+
 import pygenometracks.plotTracks
+from pygenometracks.utilities import InputError
+
 mpl.use('agg')
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -18,9 +23,15 @@ with open(os.path.join(ROOT, "title.ini"), 'w') as fh:
 
 
 tolerance = 13  # default matplotlib pixed difference tolerance
+default_mpl_version = get_CI_mpl_version()
 
 
 def test_regular_width_label():
+
+    if mpl.__version__ != default_mpl_version:
+        my_tolerance = 51
+    else:
+        my_tolerance = tolerance
 
     outfile = NamedTemporaryFile(suffix='.png', prefix='pyGenomeTracks_test_',
                                  delete=False)
@@ -32,13 +43,18 @@ def test_regular_width_label():
            f"--outFileName {outfile.name}".split()
     pygenometracks.plotTracks.main(args)
     res = compare_images(expected_file,
-                         outfile.name, tolerance)
+                         outfile.name, my_tolerance)
     assert res is None, res
 
     os.remove(outfile.name)
 
 
 def test_large_width_label():
+
+    if mpl.__version__ != default_mpl_version:
+        my_tolerance = 53
+    else:
+        my_tolerance = tolerance
 
     outfile = NamedTemporaryFile(suffix='.png', prefix='pyGenomeTracks_test_',
                                  delete=False)
@@ -50,13 +66,18 @@ def test_large_width_label():
            f"--outFileName {outfile.name}".split()
     pygenometracks.plotTracks.main(args)
     res = compare_images(expected_file,
-                         outfile.name, tolerance)
+                         outfile.name, my_tolerance)
     assert res is None, res
 
     os.remove(outfile.name)
 
 
 def test_large_width_label_ral():
+
+    if mpl.__version__ != default_mpl_version:
+        my_tolerance = 50
+    else:
+        my_tolerance = tolerance
 
     outfile = NamedTemporaryFile(suffix='.png', prefix='pyGenomeTracks_test_',
                                  delete=False)
@@ -69,13 +90,18 @@ def test_large_width_label_ral():
            f"--outFileName {outfile.name}".split()
     pygenometracks.plotTracks.main(args)
     res = compare_images(expected_file,
-                         outfile.name, tolerance)
+                         outfile.name, my_tolerance)
     assert res is None, res
 
     os.remove(outfile.name)
 
 
 def test_large_width_label_cal():
+
+    if mpl.__version__ != default_mpl_version:
+        my_tolerance = 50
+    else:
+        my_tolerance = tolerance
 
     outfile = NamedTemporaryFile(suffix='.png', prefix='pyGenomeTracks_test_',
                                  delete=False)
@@ -88,13 +114,18 @@ def test_large_width_label_cal():
            f"--outFileName {outfile.name}".split()
     pygenometracks.plotTracks.main(args)
     res = compare_images(expected_file,
-                         outfile.name, tolerance)
+                         outfile.name, my_tolerance)
     assert res is None, res
 
     os.remove(outfile.name)
 
 
 def test_large_width_label_cal_dpi250():
+
+    if mpl.__version__ != default_mpl_version:
+        my_tolerance = 54
+    else:
+        my_tolerance = tolerance
 
     outfile = NamedTemporaryFile(suffix='.png', prefix='pyGenomeTracks_test_',
                                  delete=False)
@@ -107,13 +138,18 @@ def test_large_width_label_cal_dpi250():
            f"--outFileName {outfile.name}".split()
     pygenometracks.plotTracks.main(args)
     res = compare_images(expected_file,
-                         outfile.name, tolerance)
+                         outfile.name, my_tolerance)
     assert res is None, res
 
     os.remove(outfile.name)
 
 
 def test_large_width_label_big_font():
+
+    if mpl.__version__ != default_mpl_version:
+        my_tolerance = 92
+    else:
+        my_tolerance = tolerance
 
     outfile = NamedTemporaryFile(suffix='.png', prefix='pyGenomeTracks_test_',
                                  delete=False)
@@ -126,13 +162,18 @@ def test_large_width_label_big_font():
            f"--outFileName {outfile.name}".split()
     pygenometracks.plotTracks.main(args)
     res = compare_images(expected_file,
-                         outfile.name, tolerance)
+                         outfile.name, my_tolerance)
     assert res is None, res
 
     os.remove(outfile.name)
 
 
 def test_fixed_height():
+
+    if mpl.__version__ != default_mpl_version:
+        my_tolerance = 24
+    else:
+        my_tolerance = tolerance
 
     outfile = NamedTemporaryFile(suffix='.png', prefix='pyGenomeTracks_test_',
                                  delete=False)
@@ -144,13 +185,18 @@ def test_fixed_height():
            f"--outFileName {outfile.name}".split()
     pygenometracks.plotTracks.main(args)
     res = compare_images(expected_file,
-                         outfile.name, tolerance)
+                         outfile.name, my_tolerance)
     assert res is None, res
 
     os.remove(outfile.name)
 
 
 def test_non_existing_dir():
+
+    if mpl.__version__ != default_mpl_version:
+        my_tolerance = 51
+    else:
+        my_tolerance = tolerance
 
     outdir = TemporaryDirectory()
     output_file = os.path.join(outdir.name, "pGT_test", "test.png")
@@ -162,7 +208,62 @@ def test_non_existing_dir():
            f"--outFileName {output_file}".split()
     pygenometracks.plotTracks.main(args)
     res = compare_images(expected_file,
-                         output_file, tolerance)
+                         output_file, my_tolerance)
     assert res is None, res
 
     outdir.cleanup()
+
+
+def test_bed_with_multiple_regions_with_identical_names():
+
+    ini_file = os.path.join(ROOT, "title.ini")
+
+    outdir = TemporaryDirectory()
+    bed_file = os.path.join(outdir.name, 'test.bed')
+    with open(bed_file, 'w') as f:
+        f.write('X\t0\t10\tname1\n')  # First region will be output name1
+        f.write('X\t0\t20\tname1\n')  # name1 is already taken will output the region: X-0-20
+        f.write('X\t0\t50\tname2\n')  # will be output name2
+        f.write('X\t0\t20\tname2\n')  # name2 already taken X-0-20 also but the region matches
+        f.write('X\t0\t20\n')         # X-0-20 already taken but the region matches
+    output_file = os.path.join(outdir.name, "test.png")
+    args = f"--tracks {ini_file} --BED {bed_file} "\
+           "--trackLabelFraction 0.2 --width 38 --dpi 130 "\
+           f"--outFileName {output_file}".split()
+    pygenometracks.plotTracks.main(args)
+    all_files = os.listdir(outdir.name)
+    assert len(all_files) == 4
+    assert set(all_files) == {'test.bed', 'test_name1.png', 'test_name2.png', 'test_X-0-20.png'}
+
+
+def test_bed_with_name_that_matches_another_region():
+
+    ini_file = os.path.join(ROOT, "title.ini")
+
+    outdir = TemporaryDirectory()
+    bed_file = os.path.join(outdir.name, 'test.bed')
+    with open(bed_file, 'w') as f:
+        f.write('X\t0\t10\tX-0-20\n')
+        f.write('X\t0\t20\n')
+    output_file = os.path.join(outdir.name, "test.png")
+    args = f"--tracks {ini_file} --BED {bed_file} "\
+           f"--outFileName {output_file}".split()
+    try:
+        pygenometracks.plotTracks.main(args)
+    except InputError as e:
+        assert 'there is a conflict' in str(e)
+    else:
+        raise Exception("The silly BED should fail.")
+
+    # Do the contrary
+    with open(bed_file, 'w') as f:
+        f.write('X\t0\t20\n')
+        f.write('X\t0\t10\tX-0-20\n')
+    output_file = os.path.join(outdir.name, "test.png")
+    args = f"--tracks {ini_file} --BED {bed_file} "\
+           f"--outFileName {output_file}".split()
+    pygenometracks.plotTracks.main(args)
+    # This works:
+    all_files = os.listdir(outdir.name)
+    assert len(all_files) == 3
+    assert set(all_files) == {'test.bed', 'test_X-0-10.png', 'test_X-0-20.png'}

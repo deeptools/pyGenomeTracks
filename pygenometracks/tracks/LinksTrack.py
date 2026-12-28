@@ -1,14 +1,16 @@
-from . GenomeTrack import GenomeTrack
-from pygenometracks.utilities import InputError
-from intervaltree import IntervalTree, Interval
 import matplotlib
 import numpy as np
+from intervaltree import Interval, IntervalTree
 from matplotlib.patches import Arc, Polygon
-from .. utilities import opener, to_string, change_chrom_names, temp_file_from_intersect, get_region
 from tqdm import tqdm
 
+from pygenometracks.utilities import InputError
+
+from ..utilities import (change_chrom_names, get_region, opener,
+                         temp_file_from_intersect, to_string)
+from .GenomeTrack import HUGE_NUMBER, GenomeTrack
+
 DEFAULT_LINKS_COLOR = 'blue'
-HUGE_NUMBER = int(1e9)  # Which should be above any chromosome size
 
 
 class LinksTrack(GenomeTrack):
@@ -48,7 +50,7 @@ color = red
 #min_value = 0
 #max_value = 1.2
 # To use transparency, you can use alpha
-# default is 0.8
+# default is 1
 # alpha = 0.5
 # if line_width is not given, the score is used to set the line width
 # using the following formula (0.5 * square root(score)
@@ -73,7 +75,7 @@ file_type = {TRACK_TYPE}
                            'line_style': 'solid',
                            'orientation': None,
                            'color': DEFAULT_LINKS_COLOR,
-                           'alpha': 0.8,
+                           'alpha': 1,
                            'max_value': None,
                            'min_value': None,
                            'region': None,  # Cannot be set manually but is set by tracksClass
@@ -164,7 +166,12 @@ file_type = {TRACK_TYPE}
             norm = matplotlib.colors.Normalize(vmin=min_score,
                                                vmax=max_score)
 
-            cmap = matplotlib.cm.get_cmap(self.properties['color'])
+            try:
+                # Matplotlib < 3.11.0
+                cmap = matplotlib.cm.get_cmap(self.properties['color'])
+            except AttributeError:
+                # Matplotlib >= 3.11.0
+                cmap = matplotlib.pyplot.get_cmap(self.properties['color'])
             self.colormap = matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap)
 
         if self.properties['compact_arcs_level'] == '2' and \
@@ -302,7 +309,8 @@ file_type = {TRACK_TYPE}
                          2 * half_height, angle=0, theta1=0, theta2=180,
                          color=rgb,
                          linewidth=self.current_line_width,
-                         ls=self.properties['line_style']))
+                         ls=self.properties['line_style'],
+                         alpha=self.properties['alpha']))
 
     def plot_triangles(self, ax, interval):
         x1 = interval.begin
@@ -327,7 +335,8 @@ file_type = {TRACK_TYPE}
                            closed=False,
                            facecolor='none', edgecolor=rgb,
                            linewidth=self.current_line_width,
-                           ls=self.properties['line_style'])
+                           ls=self.properties['line_style'],
+                           alpha=self.properties['alpha'])
         ax.add_artist(triangle)
         if y2 > self.max_height:
             self.max_height = y2
@@ -362,13 +371,15 @@ file_type = {TRACK_TYPE}
         rectangle = Polygon(np.array([[x0, y0], [x1, y1], [x2, y2], [x3, y3]]),
                             facecolor='none', edgecolor=rgb,
                             linewidth=self.current_line_width,
-                            ls=self.properties['line_style'])
+                            ls=self.properties['line_style'],
+                            alpha=self.properties['alpha'])
         ax.add_artist(rectangle)
         if min(y0, y1, y2, y3) < 0:
             rectangle_flip = Polygon(np.array([[x0, -y0], [x1, -y1], [x2, -y2], [x3, -y3]]),
                                      facecolor='none', edgecolor=rgb,
                                      linewidth=self.current_line_width,
-                                     ls=self.properties['line_style'])
+                                     ls=self.properties['line_style'],
+                                     alpha=self.properties['alpha'])
             ax.add_artist(rectangle_flip)
         if y2 > self.max_height:
             self.max_height = y2
@@ -407,7 +418,8 @@ file_type = {TRACK_TYPE}
         rectangle = Polygon(np.array([[x0, y0], [x1, y1], [x2, y2], [x3, y3]]),
                             facecolor='none', edgecolor=rgb,
                             linewidth=self.current_line_width,
-                            ls=self.properties['line_style'])
+                            ls=self.properties['line_style'],
+                            alpha=self.properties['alpha'])
         ax.add_artist(rectangle)
 
     def process_link_file(self, plot_regions):

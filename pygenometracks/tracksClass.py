@@ -2,29 +2,29 @@
 
 import logging
 import os
-from configparser import ConfigParser
 import time
-import numpy as np
-import matplotlib
-import matplotlib.pyplot as plt
-from matplotlib.patches import ConnectionPatch
-import matplotlib.textpath
-import matplotlib.colors
-import matplotlib.gridspec
-import matplotlib.cm
-import mpl_toolkits.axisartist as axisartist
-from . utilities import file_to_intervaltree, change_chrom_names, MyBasePairFormatter, get_region
+import warnings
 from collections import OrderedDict
+from configparser import ConfigParser
+
+import matplotlib
+import matplotlib.cm
+import matplotlib.colors
+import matplotlib.font_manager
+import matplotlib.gridspec
+import matplotlib.pyplot as plt
+import matplotlib.textpath
+import mpl_toolkits.axisartist as axisartist
+import numpy as np
+from matplotlib.patches import ConnectionPatch
+
 from pygenometracks.tracks.GenomeTrack import GenomeTrack
 from pygenometracks.utilities import InputError
 
-import warnings
+from .utilities import (MyBasePairFormatter, change_chrom_names,
+                        file_to_intervaltree, get_region)
 
 matplotlib.use('Agg')
-# To be able to use pdf and ps in illustrator
-# see https://jonathansoma.com/lede/data-studio/matplotlib/exporting-from-matplotlib-to-open-in-adobe-illustrator/
-matplotlib.rcParams['pdf.fonttype'] = 42
-matplotlib.rcParams['ps.fonttype'] = 42
 # To reduce verbosity of fontTools
 logging.getLogger("fontTools").setLevel(logging.WARNING)
 
@@ -305,7 +305,8 @@ class PlotTracks(object):
     def __init__(self, tracks_file, fig_width=DEFAULT_FIGURE_WIDTH,
                  fig_height=None, fontsize=None, dpi=None,
                  track_label_width=0.1,
-                 plot_regions=None, plot_width=None):
+                 plot_regions=None, plot_width=None,
+                 fontfamily=None):
         self.fig_width = fig_width
         self.fig_height = fig_height
         self.dpi = dpi
@@ -315,10 +316,15 @@ class PlotTracks(object):
         self.available_tracks = self.get_available_tracks()
         self.available_types = self.get_available_types()
         self.parse_tracks(tracks_file, plot_regions=plot_regions)
-        if fontsize:
-            fontsize = fontsize
-        else:
+        if not fontsize:
             fontsize = float(fig_width) * 0.3
+        self.rc_context = {'font.size': fontsize}
+        if fontfamily:
+            if fontfamily not in matplotlib.font_manager.get_font_names():
+                raise InputError(f"{fontfamily} is not available."
+                                 "Available font families can be listed with:\n"
+                                 "`python -c 'import matplotlib.font_manager;print(matplotlib.font_manager.get_font_names())'`")
+            self.rc_context['font.family'] = fontfamily
         # the track label width is the fraction of
         # the figure width that is used
         # for the track 'title' or label.
@@ -333,8 +339,6 @@ class PlotTracks(object):
                 * (1 + 2 / 3 * 0.01) \
                 / (self.width_ratios[1] / sum(self.width_ratios))
 
-        font = {'size': fontsize}
-        matplotlib.rc('font', **font)
         # initialize each track
         self.track_obj_list = []
         for idx, properties in enumerate(self.track_list):
@@ -474,85 +478,90 @@ class PlotTracks(object):
              h_align_titles='left', decreasing_x_axis=False):
         track_height = self.get_tracks_height(start_region=start,
                                               end_region=end)
-
-        if self.fig_height:
-            fig_height = self.fig_height
-        else:
-            fig_height = sum(track_height) / \
-                (DEFAULT_MARGINS['top'] - DEFAULT_MARGINS['bottom'])
-
-        log.debug(f"Figure size in cm is {self.fig_width} x {fig_height}."
-                  f" Dpi is set to {self.dpi}\n")
-        fig = plt.figure(figsize=self.cm2inch(self.fig_width, fig_height))
-
-        fig.subplots_adjust(wspace=0, hspace=0.0,
-                            left=DEFAULT_MARGINS['left'],
-                            right=DEFAULT_MARGINS['right'],
-                            bottom=DEFAULT_MARGINS['bottom'],
-                            top=DEFAULT_MARGINS['top'])
-
-        if title:
-            fig.suptitle(title)
-
-        grids = matplotlib.gridspec.GridSpec(len(track_height), 3,
-                                             height_ratios=track_height,
-                                             width_ratios=self.width_ratios,
-                                             wspace=0.01)
-        axis_list = []
-        # skipped_tracks is the count of tracks that have the
-        # 'overlay_previous' parameter and should be skipped
-        skipped_tracks = 0
-        plot_axis = None
-        for idx, track in enumerate(self.track_obj_list):
-            log.info(f"plotting {track.properties['section_name']}")
-
-            if track.properties['overlay_previous'] in ['yes', 'share-y']:
-                overlay = True
-                skipped_tracks += 1
+        rc_context = self.rc_context.copy()
+        # To be able to use pdf and ps in illustrator
+        # see https://jonathansoma.com/lede/data-studio/matplotlib/exporting-from-matplotlib-to-open-in-adobe-illustrator/
+        rc_context['pdf.fonttype'] = 42
+        rc_context['ps.fonttype'] = 42
+        with matplotlib.pyplot.rc_context(rc_context):
+            if self.fig_height:
+                fig_height = self.fig_height
             else:
-                overlay = False
+                fig_height = sum(track_height) / \
+                    (DEFAULT_MARGINS['top'] - DEFAULT_MARGINS['bottom'])
 
-            if track.properties['overlay_previous'] == 'share-y':
-                ylim = plot_axis.get_ylim()
-            else:
-                idx -= skipped_tracks
-                plot_axis = axisartist.Subplot(fig, grids[idx, 1])
-                fig.add_subplot(plot_axis)
-                # turns off the lines around the tracks
-                plot_axis.axis[:].set_visible(False)
-                # to make the background transparent
-                plot_axis.patch.set_visible(False)
+            log.debug(f"Figure size in cm is {self.fig_width} x {fig_height}."
+                      f" Dpi is set to {self.dpi}\n")
+            fig = plt.figure(figsize=self.cm2inch(self.fig_width, fig_height))
+
+            fig.subplots_adjust(wspace=0, hspace=0.0,
+                                left=DEFAULT_MARGINS['left'],
+                                right=DEFAULT_MARGINS['right'],
+                                bottom=DEFAULT_MARGINS['bottom'],
+                                top=DEFAULT_MARGINS['top'])
+
+            if title:
+                fig.suptitle(title)
+
+            grids = matplotlib.gridspec.GridSpec(len(track_height), 3,
+                                                 height_ratios=track_height,
+                                                 width_ratios=self.width_ratios,
+                                                 wspace=0.01)
+            axis_list = []
+            # skipped_tracks is the count of tracks that have the
+            # 'overlay_previous' parameter and should be skipped
+            skipped_tracks = 0
+            plot_axis = None
+            for idx, track in enumerate(self.track_obj_list):
+                log.info(f"plotting {track.properties['section_name']}")
+
+                if track.properties['overlay_previous'] in ['yes', 'share-y']:
+                    overlay = True
+                    skipped_tracks += 1
+                else:
+                    overlay = False
+
+                if track.properties['overlay_previous'] == 'share-y':
+                    ylim = plot_axis.get_ylim()
+                else:
+                    idx -= skipped_tracks
+                    plot_axis = axisartist.Subplot(fig, grids[idx, 1])
+                    fig.add_subplot(plot_axis)
+                    # turns off the lines around the tracks
+                    plot_axis.axis[:].set_visible(False)
+                    # to make the background transparent
+                    plot_axis.patch.set_visible(False)
+                    if not overlay:
+                        y_axis = plt.subplot(grids[idx, 0])
+                        y_axis.set_axis_off()
+
+                        label_axis = plt.subplot(grids[idx, 2])
+                        label_axis.set_axis_off()
+                        # I get the width of the label_axis to be able to wrap the
+                        # labels when right or center aligned.
+                        width_inch = label_axis.get_window_extent().width
+                        width_dpi = width_inch * self.dpi / fig.dpi
+
+                if decreasing_x_axis:
+                    plot_axis.set_xlim(end, start)
+                else:
+                    plot_axis.set_xlim(start, end)
+                track.plot(plot_axis, chrom, start, end)
+                track.plot_y_axis(y_axis, plot_axis)
+                track.plot_label(label_axis, width_dpi=width_dpi,
+                                 h_align=h_align_titles)
+
+                if track.properties['overlay_previous'] == 'share-y':
+                    plot_axis.set_ylim(ylim)
+
                 if not overlay:
-                    y_axis = plt.subplot(grids[idx, 0])
-                    y_axis.set_axis_off()
+                    axis_list.append(plot_axis)
 
-                    label_axis = plt.subplot(grids[idx, 2])
-                    label_axis.set_axis_off()
-                    # I get the width of the label_axis to be able to wrap the
-                    # labels when right or center aligned.
-                    width_inch = label_axis.get_window_extent().width
-                    width_dpi = width_inch * self.dpi / fig.dpi
+            for current_type in self.type_obj_list:
+                current_type.plot(axis_list, fig, chrom, start, end)
 
-            if decreasing_x_axis:
-                plot_axis.set_xlim(end, start)
-            else:
-                plot_axis.set_xlim(start, end)
-            track.plot(plot_axis, chrom, start, end)
-            track.plot_y_axis(y_axis, plot_axis)
-            track.plot_label(label_axis, width_dpi=width_dpi,
-                             h_align=h_align_titles)
-
-            if track.properties['overlay_previous'] == 'share-y':
-                plot_axis.set_ylim(ylim)
-
-            if not overlay:
-                axis_list.append(plot_axis)
-
-        for current_type in self.type_obj_list:
-            current_type.plot(axis_list, fig, chrom, start, end)
-
-        fig.savefig(file_name, dpi=self.dpi, transparent=False)
-        return fig
+            fig.savefig(file_name, dpi=self.dpi, transparent=False)
+            return fig
 
     def parse_tracks(self, tracks_file, plot_regions=None):
         """

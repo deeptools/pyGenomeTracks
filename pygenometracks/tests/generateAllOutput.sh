@@ -30,6 +30,8 @@ pgt --tracks ./pygenometracks/tests/test_data/bed_deletions.ini --region chr1:0-
 pgt --tracks ./pygenometracks/tests/test_data/bed_inversions.ini --region chr1:0-500000 --trackLabelFraction 0.2 --width 38 --dpi 130 -o ./pygenometracks/tests/test_data/master_bed_inversions.png
 pgt --tracks ./pygenometracks/tests/test_data/bed_inversions.ini --region chr1:0-210000 --trackLabelFraction 0.2 --width 38 --dpi 130 -o ./pygenometracks/tests/test_data/master_bed_inversions_zoom.png
 pgt --tracks ./pygenometracks/tests/test_data/bed_displays.ini --region chrX:960000-1170000 --trackLabelFraction 0.2 --width 38 --dpi 130 -o ./pygenometracks/tests/test_data/master_bed_displays.png
+pgt --tracks pygenometracks/tests/test_data/bed_different_UTR.ini --region chr1:0-500 --trackLabelFraction 0.2 --width 38 --dpi 130 -o pygenometracks/tests/test_data/master_different_UTR.png
+pgt --tracks pygenometracks/tests/test_data/bed_squares_overlay.ini --region X:3000000-3300000 --trackLabelFraction 0.2 --width 38 --dpi 130 -o pygenometracks/tests/test_data/master_bed_squares_overlay.png
 
 # non_classical_bed
 pgt --tracks pygenometracks/tests/test_data/bed_unusual_formats.ini --region X:20000-40000 --trackLabelFraction 0.2 --width 38 --dpi 130 -o pygenometracks/tests/test_data/master_bed_unusual_formats.png
@@ -39,7 +41,6 @@ pgt --tracks pygenometracks/tests/test_data/invalid_blockCount.ini --region chrX
 pgt --tracks pygenometracks/tests/test_data/invalid_CDScoo.ini --region chrX:15000-24000 --trackLabelFraction 0.2 --width 38 --dpi 130 -o pygenometracks/tests/test_data/master_invalid_CDScoo.png
 pgt --tracks pygenometracks/tests/test_data/invalid_blocks.ini --region chrX:15000-24000 --trackLabelFraction 0.2 --width 38 --dpi 130 -o pygenometracks/tests/test_data/master_invalid_blocks.png
 pgt --tracks pygenometracks/tests/test_data/invalid_score.ini --region chrX:15000-24000 --trackLabelFraction 0.2 --width 38 --dpi 130 -o pygenometracks/tests/test_data/master_invalid_score.png
-pgt --tracks pygenometracks/tests/test_data/bed_different_UTR.ini --region chr1:0-500 --trackLabelFraction 0.2 --width 38 --dpi 130 -o pygenometracks/tests/test_data/master_different_UTR.png
 
 # test_bedGraphMatrixTrack:
 pgt --tracks ./pygenometracks/tests/test_data/bedgraph.ini --region X:2850000-3150000 --trackLabelFraction 0.2 --dpi 130 -o ./pygenometracks/tests/test_data/master_bedgraph.png
@@ -50,7 +51,7 @@ pgt --tracks ./pygenometracks/tests/test_data/bedgraph_matrix_line_colors.ini --
 
 # test bedGraphTrack:
 pgt --tracks ./pygenometracks/tests/test_data/bedgraph_useMid.ini --BED ./pygenometracks/tests/test_data/regions_imbricated_chr2.bed --trackLabelFraction 0.2 --width 38 --dpi 130  -o ./pygenometracks/tests/test_data/master_bedgraph_useMid.png
-pgt --tracks ./pygenometracks/tests/test_data/bedgraph_useMid.ini --region chr2:73,800,000-75,744,000 --trackLabelFraction 0.2 --width 38 --dpi 130  -o ./pygenometracks/tests/test_data/master_bedgraph_useMid.pdf
+pgt --tracks ./pygenometracks/tests/test_data/bedgraph_useMid.ini --region chr2:73,800,000-75,744,000 --trackLabelFraction 0.2 --width 38 --dpi 10  -o ./pygenometracks/tests/test_data/master_bedgraph_useMid.pdf
 pgt --tracks ./pygenometracks/tests/test_data/operation_bdg.ini --region X:2700000-3100000 --trackLabelFraction 0.2 --dpi 130 -o ./pygenometracks/tests/test_data/master_operation_bdg.png
 pgt --tracks ./pygenometracks/tests/test_data/bedgraph_withNA.ini --region X:2700000-3100000 --trackLabelFraction 0.2 --dpi 130 -o ./pygenometracks/tests/test_data/master_bedgraph_withNA.png
 pgt --tracks ./pygenometracks/tests/test_data/bedgraph_negative.ini --region X:2700000-3100000 --trackLabelFraction 0.2 --dpi 130 -o ./pygenometracks/tests/test_data/master_negative.png
@@ -120,6 +121,8 @@ pgt --tracks ./pygenometracks/tests/test_data/empty.ini --region X:3000000-35000
 pgt --tracks ./pygenometracks/tests/test_data/browser_tracks.ini --region X:3000000-3500000 --trackLabelFraction 0.2 --width 38 --dpi 130  --decreasingXAxis -o ./pygenometracks/tests/test_data/master_plot_dec.png
 pgt --tracks ./pygenometracks/tests/test_data/firstTrackOverlay.ini --region X:3000000-3500000 --trackLabelFraction 0.2 --width 38 --dpi 130  -o ./pygenometracks/tests/test_data/master_empty2.png
 pgt --tracks ./pygenometracks/tests/test_data/ylims.ini --region X:0-221 --trackLabelFraction 0.2 --width 38 --dpi 130  -o ./pygenometracks/tests/test_data/master_ylims.png
+pgt --tracks ./pygenometracks/tests/test_data/browser_tracks.ini --region X:3000000-3500000 --trackLabelFraction 0.2 --width 38 --dpi 130 --fontFamily 'Courier New' -o ./pygenometracks/tests/test_data/master_plot_cn.png
+pgt --tracks ./pygenometracks/tests/test_data/browser_tracks.ini --region X:3000000-3500000 --trackLabelFraction 0.2 --width 38 --dpi 130 --fontFamily 'DejaVu Sans Mono' -o ./pygenometracks/tests/test_data/master_plot_dsm.png
 
 
 # test_tracks_label:
@@ -180,6 +183,16 @@ pgt --tracks ./pygenometracks/tests/test_data/browser_tracks_hic_small_test_squa
 pgt --tracks ./pygenometracks/tests/test_data/browser_tracks_hic_inbetween.ini --BED ./pygenometracks/tests/test_data/chrY_regions.bed --trackLabelFraction 0.23 --width 38 --dpi 130 -o ./pygenometracks/tests/test_data/master_hic_inbetween.png
 pgt --tracks ./pygenometracks/tests/test_data/mcool_hic_matrix_square.ini --region X:2500000-3500000 --trackLabelFraction 0.23 --width 38 --dpi 130 -o ./pygenometracks/tests/test_data/master_mcool_hic_matrix_square.png
 
+# gwas
+pgt --tracks ./pygenometracks/tests/test_data/gwas.ini --region X:3000000-3200000 --trackLabelFraction 0.3 --plotWidth 30 --dpi 130 -o ./pygenometracks/tests/test_data/master_gwas.png
+pgt --tracks ./pygenometracks/tests/test_data/gwas.ini --region chrY:3000000-3200000 --trackLabelFraction 0.2 --dpi 130 -o ./pygenometracks/tests/test_data/master_gwas_chrY.png
+pgt --tracks ./pygenometracks/tests/test_data/gwas2.ini --region 1:0-1300000 --trackLabelFraction 0.2 --dpi 10 -o ./pygenometracks/tests/test_data/master_gwas2.pdf
+pgt --tracks ./pygenometracks/tests/test_data/gwas.ini --region X:13000000-13200000 --trackLabelFraction 0.3 --plotWidth 30 --dpi 130 -o ./pygenometracks/tests/test_data/master_gwas_far_X.png
+
 # demo
 pgt --tracks ./pygenometracks/tests/test_data/demo2.ini --region chrX:3320000-3370000 -o ./pygenometracks/tests/test_data/demo2.png
 pgt --tracks ./pygenometracks/tests/test_data/demo.ini --region chrX:3000000-3500000 -o ./pygenometracks/tests/test_data/demo.png
+
+# sashimi
+pgt --tracks ./pygenometracks/tests/test_data/sashimi_tracks.ini --region chr2:231107879-231115507  --trackLabelFraction 0.23 --width 38 --dpi 130 -o ./pygenometracks/tests/test_data/master_sashimi.png
+pgt --tracks ./pygenometracks/tests/test_data/sashimi_tracks.ini --region X:3000000-3500000  --trackLabelFraction 0.23 --width 38 --dpi 130 -o ./pygenometracks/tests/test_data/master_sashimi_X.png

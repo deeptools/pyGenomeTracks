@@ -1,16 +1,16 @@
-import sys
-import os
 import gzip
-import numpy as np
-from tqdm import tqdm
-from intervaltree import IntervalTree, Interval
-import pybedtools
+import logging
+import math
+import os
+import sys
 import tempfile
 import warnings
-import logging
-from matplotlib.ticker import Formatter
-import math
 
+import numpy as np
+import pybedtools
+from intervaltree import Interval, IntervalTree
+from matplotlib.ticker import Formatter
+from tqdm import tqdm
 
 FORMAT = "[%(levelname)s:%(filename)s:%(lineno)s - %(funcName)20s()] %(message)s"
 logging.basicConfig(format=FORMAT)
@@ -194,43 +194,44 @@ def file_to_intervaltree(file_name, plot_regions=None):
 
 
 def plot_coverage(ax, x_values, score_list, plot_type, size, color,
-                  negative_color, alpha, grid):
+                  negative_color, alpha, grid,
+                  rasterize_coverage=False):
     if grid:
         ax.grid(axis='y', zorder=0)
     if plot_type == 'line':
         if color == negative_color:
             ax.plot(x_values, score_list, '-', linewidth=size, color=color,
-                    alpha=alpha)
+                    alpha=alpha, rasterized=rasterize_coverage)
         else:
             warnings.warn('Line plots with a different negative color might not look pretty.\n')
             pos_x_values = x_values.copy()
             pos_x_values[score_list < 0] = np.nan
             ax.plot(pos_x_values, score_list, '-', linewidth=size, color=color,
-                    alpha=alpha)
+                    alpha=alpha, rasterized=rasterize_coverage)
 
             neg_x_values = x_values.copy()
             neg_x_values[score_list >= 0] = np.nan
             ax.plot(neg_x_values, score_list, '-', linewidth=size,
-                    color=negative_color, alpha=alpha)
+                    color=negative_color, alpha=alpha, rasterized=rasterize_coverage)
 
     elif plot_type == 'points':
         if color == negative_color:
             ax.plot(x_values, score_list, '.', markersize=size,
                     color=color,
-                    alpha=alpha)
+                    alpha=alpha, rasterized=rasterize_coverage)
         else:
             pos_x_values = x_values.copy()
             pos_x_values[score_list < 0] = np.nan
             ax.plot(pos_x_values, score_list, '.',
                     markersize=size,
                     color=color,
-                    alpha=alpha)
+                    alpha=alpha, rasterized=rasterize_coverage)
             neg_x_values = x_values.copy()
             neg_x_values[score_list >= 0] = np.nan
             ax.plot(neg_x_values, score_list, '.',
                     markersize=size,
                     color=negative_color,
-                    alpha=alpha)
+                    alpha=alpha, rasterized=rasterize_coverage)
     else:
         if plot_type != 'fill':
             warnings.warn('The plot type was not part of known types '
@@ -239,20 +240,20 @@ def plot_coverage(ax, x_values, score_list, plot_type, size, color,
             ax.fill_between(x_values, score_list, linewidth=0.1,
                             color=color,
                             facecolor=color,
-                            alpha=alpha)
+                            alpha=alpha, rasterized=rasterize_coverage)
         else:
             pos_x_values = x_values.copy()
             pos_x_values[score_list < 0] = np.nan
             ax.fill_between(pos_x_values, score_list, linewidth=0.1,
                             color=color,
                             facecolor=color,
-                            alpha=alpha)
+                            alpha=alpha, rasterized=rasterize_coverage)
             neg_x_values = x_values.copy()
             neg_x_values[score_list > 0] = np.nan
             ax.fill_between(neg_x_values, score_list, linewidth=0.1,
                             color=negative_color,
                             facecolor=negative_color,
-                            alpha=alpha)
+                            alpha=alpha, rasterized=rasterize_coverage)
 
 
 def transform(score_list, transform, log_pseudocount, file):
@@ -285,6 +286,15 @@ def transform(score_list, transform, log_pseudocount, file):
             raise Exception(msg)
         else:
             return - np.log(log_pseudocount + score_list)
+    elif transform == '-log10':
+        if np.nanmin(score_list) <= - log_pseudocount:
+            msg = ("\n*ERROR*\ncoverage contains values smaller or equal to"
+                   f" - {log_pseudocount}.\n"
+                   f"- log10( {log_pseudocount} + <values>) transformation can "
+                   f"not be applied to values in file: {file}")
+            raise Exception(msg)
+        else:
+            return - np.log10(log_pseudocount + score_list)
     else:
         warnings.warn(f"The transform: {transform} for file {file} is not "
                       "valid. Will not use any transformation.\n")
@@ -318,19 +328,6 @@ def get_optimal_fontsize(fig_width, region_start, region_end):
     bp_per_inch = region_len / fig_width
     fontsize = 1 / (inches_per_pt * bp_per_inch)
     return fontsize
-
-
-def count_lines(file_h, asBed=False):
-    n = 0
-    for line in file_h:
-        if asBed:
-            line = to_string(line)
-            if line.startswith("#") or line.startswith("track") or \
-               line.startswith("browser") or line.strip() == '':
-                continue
-        n += 1
-    file_h.close()
-    return n
 
 
 def change_chrom_names(chrom):

@@ -1,10 +1,13 @@
-from . GenomeTrack import GenomeTrack
-from .. utilities import file_to_intervaltree, plot_coverage, InputError, transform, change_chrom_names
+import os
+import tempfile
+
 import numpy as np
 import pyBigWig
-import tempfile
-import os
 import pysam
+
+from ..utilities import (InputError, change_chrom_names, file_to_intervaltree,
+                         plot_coverage, transform)
+from .GenomeTrack import GenomeTrack
 
 DEFAULT_BEDGRAPH_COLOR = '#a6cee3'
 
@@ -69,7 +72,8 @@ show_data_range = true
 # 'log': transformed_values = log(log_pseudocount + initial_values)
 # 'log2': transformed_values = log2(log_pseudocount + initial_values)
 # 'log10': transformed_values = log10(log_pseudocount + initial_values)
-# '-log': transformed_values = log(log_pseudocount + initial_values)
+# '-log': transformed_values = - log(log_pseudocount + initial_values)
+# '-log10': transformed_values = - log10(log_pseudocount + initial_values)
 # For example:
 #transform = log
 #log_pseudocount = 2
@@ -109,7 +113,7 @@ file_type = {TRACK_TYPE}
                                               'stdev', 'dev', 'coverage',
                                               'cov', 'sum', None],
                            'transform': ['no', 'log', 'log1p', '-log', 'log2',
-                                         'log10'],
+                                         'log10', '-log10'],
                            'y_axis_values': ['original', 'transformed']}
     BOOLEAN_PROPERTIES = ['show_data_range', 'nans_to_zeros',
                           'use_middle', 'rasterize', 'grid']
@@ -433,12 +437,10 @@ file_type = {TRACK_TYPE}
                       self.properties['color'],
                       self.properties['negative_color'],
                       self.properties['alpha'],
-                      self.properties['grid'])
+                      self.properties['grid'],
+                      self.properties['rasterize'])
 
         self.adjust_ylim(ax)
-
-        if self.properties['rasterize']:
-            ax.set_rasterized(True)
 
     def get_values_as_bigwig(self, score_list, pos_list, chrom_region,
                              start_region, end_region):
