@@ -43,7 +43,7 @@ color = red
 #min_value = 0
 #max_value = 1.2
 # To use transparency, you can use alpha
-# default is 0.8
+# default is 1
 # alpha = 0.5
 # if line_width is not given, the score is used to set the line width
 # using the following formula (0.5 * square root(score)

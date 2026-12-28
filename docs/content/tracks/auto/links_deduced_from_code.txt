@@ -20,7 +20,7 @@ Optional:
 
 - **color**: `blue` (default)
 
-- **alpha**: `0.8` (default) or any float above 0 below 1
+- **alpha**: `1` (default) or any float above 0 below 1
 
 - **max_value**: by default this option is not set but you can also put: any float
 
