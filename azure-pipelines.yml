@@ -20,7 +20,13 @@ stages:
         displayName: Install micromamba
       - bash: |
           set -e
+          echo ".bash_profile content:"
           cat /Users/runner/.bash_profile
+          echo "check variables"
+          echo $MAMBA_EXE
+          echo "check alias"
+          alias
+          echo "try which"
           which micromamba
           eval "$(micromamba shell hook --shell bash)"
           cat requirements_CI.txt | awk -v v=$(matplotlib.version) -v vp=$(python.version) 'BEGIN{print "python =="vp}{if($0~/matplotlib/){$0="matplotlib =="v};if($0=="pytest" && vp=="3.10"){$0="pytest<9.2"}; print}' > requirements_CI_updated.txt
