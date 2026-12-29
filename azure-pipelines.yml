@@ -21,7 +21,7 @@ stages:
       - bash: |
           set -e
           echo "SOURCE"
-          source ~/.bashrc
+          source ~/.bash_profile
           echo ".bash_profile content:"
           cat /Users/runner/.bash_profile
           echo "check variables"
