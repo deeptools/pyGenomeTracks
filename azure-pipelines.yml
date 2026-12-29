@@ -20,6 +20,8 @@ stages:
         displayName: Install micromamba
       - bash: |
           set -e
+          echo "SOURCE"
+          source ~/.bashrc
           echo ".bash_profile content:"
           cat /Users/runner/.bash_profile
           echo "check variables"
